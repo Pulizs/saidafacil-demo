@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SaídaFácil — Demonstração</title>
+<style>
+  :root{
+    --bg:#f3f4f6; --card:#fff; --ink:#1b2430; --muted:#6b7480; --line:#e3e6ea;
+    --brand:#1f3a5f; --brand2:#2d5b8f; --ok:#1f9d55; --warn:#d97706; --bad:#dc2626;
+    --wa:#075e54; --wa2:#25d366; --wabg:#efeae2; --bubble:#d9fdd3;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:14px}
+  button{font:inherit;cursor:pointer}
+  header{background:var(--brand);color:#fff;padding:12px 20px;display:flex;flex-wrap:wrap;align-items:center;gap:14px}
+  .logo{font-weight:800;font-size:18px;letter-spacing:.3px}
+  .logo span{color:#8fd3ff}
+  .school{opacity:.8;font-size:13px}
+  nav{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}
+  nav a{color:#dbe7f5;text-decoration:none;padding:6px 12px;border-radius:999px;font-size:13px}
+  nav a.on{background:#fff;color:var(--brand);font-weight:600}
+  .bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 20px;background:#fff;border-bottom:1px solid var(--line)}
+  .stat{background:var(--bg);border-radius:10px;padding:6px 12px;display:flex;gap:8px;align-items:baseline}
+  .stat b{font-size:18px}
+  .stat small{color:var(--muted)}
+  .ctl{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 12px}
+  .btn.primary{background:var(--brand2);border-color:var(--brand2);color:#fff}
+  .btn.go{background:var(--ok);border-color:var(--ok);color:#fff}
+  .btn:disabled{opacity:.45;cursor:default}
+  label.chk{display:flex;gap:6px;align-items:center;color:var(--muted);font-size:13px}
+  .note{padding:8px 20px;font-size:12px;color:var(--muted);background:#fffbea;border-bottom:1px solid #f3e6b0}
+
+  main{display:grid;gap:16px;padding:16px 20px;align-items:start}
+  body[data-view=tudo] main{grid-template-columns:360px 1fr 340px}
+  body[data-view=tudo] #secCadastro{display:none}
+  body:not([data-view=tudo]) main>section{display:none}
+  body[data-view=pai] #secPhone,body[data-view=portaria] #secPortaria,
+  body[data-view=inspetor] #secInspetor,body[data-view=cadastro] #secCadastro{display:block}
+  body[data-view=pai] main,body[data-view=inspetor] main{grid-template-columns:minmax(0,420px);justify-content:center}
+  @media (max-width:1150px){ body[data-view=tudo] main{grid-template-columns:1fr} #secPhone .phone{margin:0 auto} }
+
+  h2{font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);margin:0 0 10px;display:flex;align-items:center;gap:8px}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+
+  /* celular */
+  .who{display:flex;gap:8px;align-items:center;margin-bottom:10px;font-size:13px;color:var(--muted);white-space:nowrap}
+  .who select{min-width:0}
+  .who select{flex:1;padding:6px;border-radius:8px;border:1px solid var(--line);font:inherit}
+  .phone{width:340px;height:620px;border:10px solid #111;border-radius:36px;overflow:hidden;display:flex;flex-direction:column;background:var(--wabg);box-shadow:0 10px 30px rgba(0,0,0,.15)}
+  .wa-head{background:var(--wa);color:#fff;padding:12px;display:flex;gap:10px;align-items:center}
+  .wa-head .av{background:#fff;color:var(--wa)}
+  .wa-head small{display:block;opacity:.75;font-size:11px}
+  .chat{flex:1;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:6px}
+  .msg{max-width:82%;padding:6px 9px 4px;border-radius:8px;font-size:13.5px;line-height:1.35;box-shadow:0 1px 1px rgba(0,0,0,.08);word-wrap:break-word}
+  .msg time{display:block;text-align:right;font-size:10px;color:#667781;margin-top:2px}
+  .msg.pai{align-self:flex-end;background:var(--bubble)}
+  .msg.bot{align-self:flex-start;background:#fff}
+  .sys{align-self:center;background:#fff8c5;font-size:11px;padding:4px 8px;border-radius:6px;color:#555;text-align:center}
+  .chips{display:flex;gap:6px;padding:6px 8px;overflow-x:auto;background:var(--wabg)}
+  .chips button{border:1px solid #cfd8d3;background:#fff;border-radius:999px;padding:5px 10px;font-size:12px;white-space:nowrap;color:var(--wa)}
+  .wa-input{display:flex;gap:6px;padding:8px;background:#f0f2f5}
+  .wa-input input{flex:1;border:none;border-radius:20px;padding:9px 14px;font:inherit;outline:none}
+  .wa-input button{border:none;background:var(--wa2);color:#fff;border-radius:50%;width:38px;height:38px;font-size:16px}
+
+  /* avatares */
+  .av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;flex:none;font-size:13px}
+  .av.lg{width:46px;height:46px;font-size:16px}
+
+  /* portaria */
+  .caminho{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+  .cchip{background:#eef4fb;border:1px solid #d3e2f3;border-radius:999px;padding:4px 10px;font-size:12px}
+  .cchip b{color:var(--brand2)}
+  .gcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+  .gcard{border:2px solid var(--line);border-radius:12px;padding:12px;background:#fff;transition:border-color .3s}
+  .gcard.late{border-color:var(--bad);background:#fff7f7}
+  .gtop{display:flex;gap:10px;align-items:center}
+  .gname{font-weight:700;font-size:15px}
+  .muted{color:var(--muted);font-size:12px}
+  .tw{margin-left:auto;text-align:right}
+  .timer{font-variant-numeric:tabular-nums;font-weight:700;font-size:16px}
+  .late-badge{display:none;background:var(--bad);color:#fff;font-size:10px;font-weight:700;border-radius:4px;padding:2px 6px;margin-bottom:2px}
+  .late .late-badge{display:inline-block}
+  .kids{margin:10px 0;display:flex;flex-direction:column;gap:6px;border-top:1px dashed var(--line);padding-top:10px}
+  .kid{display:flex;gap:8px;align-items:center}
+  .kid small{display:block;color:var(--muted)}
+  .pill{margin-left:auto;font-size:11px;font-weight:600;border-radius:999px;padding:3px 8px;white-space:nowrap}
+  .pill.fila{background:#fff1d6;color:#9a5b00}
+  .pill.chamado{background:#dcf5e5;color:#13703b}
+  .pill.caminho{background:#e3eefb;color:#245a94}
+  .pill.entregue{background:#eceef1;color:#555}
+  .deliver{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+  .deliver input{width:90px;padding:7px;border:1px solid var(--line);border-radius:8px;font:inherit;letter-spacing:3px;text-align:center}
+  .deliver input.shake{border-color:var(--bad);animation:sh .3s}
+  @keyframes sh{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+  .err{color:var(--bad);font-size:12px}
+  .empty{color:var(--muted);text-align:center;padding:30px 10px;border:2px dashed var(--line);border-radius:12px}
+
+  /* inspetor */
+  .ifilter{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+  .ifilter select{flex:1;padding:6px;border-radius:8px;border:1px solid var(--line);font:inherit}
+  .ilist{display:flex;flex-direction:column;gap:8px}
+  .icard{display:flex;gap:10px;align-items:center;border:2px solid var(--line);border-radius:12px;padding:10px;background:#fff}
+  .icard.late{border-color:var(--bad);background:#fff7f7}
+  .icard.caminho{background:#f6f9fd}
+  .icard.chamado{opacity:.6}
+  .icard .info{flex:1;min-width:0}
+  .icard small{display:block;color:var(--muted);font-size:12px}
+  .icard .btn{white-space:nowrap}
+
+  /* cadastro */
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:middle}
+  th{color:var(--muted);font-weight:600;font-size:12px}
+  .cad{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media (max-width:900px){.cad{grid-template-columns:1fr}}
+
+  .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;opacity:0;transition:opacity .3s;pointer-events:none}
+  .toast.on{opacity:1}
+</style>
+</head>
+<body data-view="tudo">
+
+<header>
+  <div>
+    <div class="logo">Saída<span>Fácil</span></div>
+    <div class="school">Escola Modelo · saída das 17h</div>
+  </div>
+  <nav id="nav">
+    <a href="#tudo">Visão geral</a>
+    <a href="#pai">Celular do pai</a>
+    <a href="#portaria">Portaria</a>
+    <a href="#inspetor">Inspetor</a>
+    <a href="#cadastro">Cadastro e histórico</a>
+  </nav>
+</header>
+
+<div class="bar">
+  <div class="stat"><b id="stCaminho">0</b><small>a caminho</small></div>
+  <div class="stat"><b id="stFila">0</b><small>no portão</small></div>
+  <div class="stat"><b id="stEntregues">0</b><small>entregues</small></div>
+  <div class="stat"><b id="stMedia">–</b><small>tempo médio no portão</small></div>
+  <div class="ctl">
+    <label class="chk"><input type="checkbox" id="autoTeam"> Equipe automática</label>
+    <button class="btn primary" id="simBtn">▶ Simular horário de saída</button>
+    <button class="btn" id="resetBtn">Reiniciar demo</button>
+  </div>
+</div>
+<div class="note">Demonstração com dados fictícios. Tempo acelerado: <b>1 minuto = 5 segundos</b>; o alerta de atraso dispara após 5 min simulados. Abra as telas em abas separadas (ex.: <code>#portaria</code> numa TV e <code>#inspetor</code> em outra janela): elas se sincronizam no mesmo navegador.</div>
+
+<main>
+  <section id="secPhone">
+    <h2>📱 WhatsApp do responsável</h2>
+    <div class="who">Simulando o celular de:
+      <select id="gSel"></select>
+    </div>
+    <div class="phone">
+      <div class="wa-head">
+        <div class="av">EM</div>
+        <div><b>Escola Modelo</b><small>Conta comercial · Saída de alunos</small></div>
+      </div>
+      <div class="chat" id="chat"></div>
+      <div class="chips">
+        <button data-q="Estou a caminho">🚗 Estou a caminho</button>
+        <button data-q="Cheguei">📍 Cheguei</button>
+        <button data-q="Status">❓ Status</button>
+      </div>
+      <form class="wa-input" id="waForm">
+        <input id="waInput" placeholder="Mensagem" autocomplete="off">
+        <button type="submit" aria-label="Enviar">➤</button>
+      </form>
+    </div>
+  </section>
+
+  <section id="secPortaria">
+    <div class="panel">
+      <h2>🚪 Painel da portaria</h2>
+      <div class="caminho" id="caminho"></div>
+      <div class="gcards" id="gcards"></div>
+    </div>
+  </section>
+
+  <section id="secInspetor">
+    <div class="panel">
+      <h2>🧑‍🏫 App do inspetor</h2>
+      <div class="ifilter">Turma:
+        <select id="turmaSel"><option value="">Todas as turmas</option></select>
+      </div>
+      <div class="ilist" id="ilist"></div>
+    </div>
+  </section>
+
+  <section id="secCadastro">
+    <div class="cad">
+      <div class="panel">
+        <h2>👨‍👩‍👧 Responsáveis autorizados</h2>
+        <table><thead><tr><th>Responsável</th><th>Telefone</th><th>Pode buscar</th></tr></thead><tbody id="tbG"></tbody></table>
+      </div>
+      <div class="panel">
+        <h2>🕔 Histórico de hoje</h2>
+        <table><thead><tr><th>Aluno</th><th>Retirado por</th><th>Chegada</th><th>Entrega</th><th>Espera</th></tr></thead><tbody id="tbH"></tbody></table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------- Dados fictícios ---------- */
+const TURMAS = ['Infantil 5','1º A','2º B','3º B','5º A'];
+const STUDENTS = [
+  {id:'s1', name:'Ana Souza', turma:'1º A'},
+  {id:'s2', name:'Lucas Souza', turma:'3º B'},
+  {id:'s3', name:'Sofia Lima', turma:'Infantil 5'},
+  {id:'s4', name:'Gabriel Alves', turma:'5º A'},
+  {id:'s5', name:'Helena Costa', turma:'2º B'},
+  {id:'s6', name:'Davi Costa', turma:'Infantil 5'},
+  {id:'s7', name:'Miguel Rocha', turma:'3º B'},
+  {id:'s8', name:'Laura Mendes', turma:'1º A'},
+  {id:'s9', name:'Theo Nunes', turma:'2º B'},
+  {id:'s10', name:'Alice Ferreira', turma:'5º A'},
+  {id:'s11', name:'Bernardo Ferreira', turma:'1º A'},
+  {id:'s12', name:'Valentina Prado', turma:'Infantil 5'},
+];
+const GUARDIANS = [
+  {id:'g1', name:'Carlos Souza', rel:'pai', phone:'(41) 99812-4410', kids:['s1','s2']},
+  {id:'g2', name:'Mariana Lima', rel:'mãe', phone:'(41) 98877-1203', kids:['s3']},
+  {id:'g3', name:'Roberto Alves', rel:'pai', phone:'(41) 99654-3321', kids:['s4']},
+  {id:'g4', name:'Juliana Costa', rel:'mãe', phone:'(41) 99120-7788', kids:['s5','s6']},
+  {id:'g5', name:'Fernanda Rocha', rel:'avó', phone:'(41) 98444-9012', kids:['s7']},
+  {id:'g6', name:'Paulo Mendes', rel:'pai', phone:'(41) 99701-5566', kids:['s8']},
+  {id:'g7', name:'Patrícia Nunes', rel:'mãe', phone:'(41) 99333-2147', kids:['s9']},
+  {id:'g8', name:'Ricardo Ferreira', rel:'pai', phone:'(41) 98222-6650', kids:['s10','s11']},
+  {id:'g9', name:'Camila Prado', rel:'mãe', phone:'(41) 99567-0034', kids:['s12']},
+  {id:'gx', name:'Número não cadastrado', rel:'', phone:'(41) 99000-0000', kids:[], unknown:true},
+];
+
+const KEY = 'saidafacil-demo-v1';
+const MIN = 5000;      // 1 minuto simulado = 5 s reais
+const ALERT_MIN = 5;   // alerta de atraso após 5 min simulados
+
+/* ---------- Estado (localStorage, sincroniza entre abas) ---------- */
+const fresh = () => ({queue:[], chats:{}, pending:{}, seq:1});
+function load(){ try{ const s = JSON.parse(localStorage.getItem(KEY)); if(s && s.queue) return s; }catch(e){} return fresh(); }
+let state = load();
+function persist(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} render(); }
+window.addEventListener('storage', e => { if(e.key === KEY){ state = load(); render(); } });
+
+/* ---------- Utilidades ---------- */
+const G = id => GUARDIANS.find(g => g.id === id);
+const S = id => STUDENTS.find(s => s.id === id);
+const first = n => n.split(' ')[0];
+const hhmm = t => new Date(t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = s => esc(s).replace(/\*(.+?)\*/g,'<b>$1</b>').replace(/\n/g,'<br>');
+const norm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+const rand = (a,b) => a + Math.random()*(b-a);
+function fmtDur(ms){ const t = Math.max(0, Math.round(ms/MIN*60)); return Math.floor(t/60)+':'+String(t%60).padStart(2,'0'); }
+function joinNames(ids){ const n = ids.map(id => first(S(id).name)); return n.length < 2 ? n[0] : n.slice(0,-1).join(', ')+' e '+n[n.length-1]; }
+const COLORS = ['#e76f51','#2a9d8f','#e9c46a','#264653','#8e44ad','#d35400','#16a085','#c0392b','#2d6cdf','#7f8c8d'];
+function avatar(name, lg){ let h=0; for(const c of name) h=(h*31+c.charCodeAt(0))>>>0;
+  const ini = name.split(' ').filter(Boolean).slice(0,2).map(p=>p[0]).join('').toUpperCase();
+  return `<div class="av${lg?' lg':''}" style="background:${COLORS[h%COLORS.length]}">${esc(ini)}</div>`; }
+function toast(t){ const el=document.getElementById('toast'); el.textContent=t; el.classList.add('on'); clearTimeout(toast.t); toast.t=setTimeout(()=>el.classList.remove('on'),2600); }
+
+const active = gid => state.queue.filter(e => e.guardianId===gid && e.status!=='entregue');
+const delivered = sid => state.queue.some(e => e.studentId===sid && e.status==='entregue');
+const entryOf = sid => state.queue.find(e => e.studentId===sid && e.status!=='entregue');
+function say(gid, from, text){ (state.chats[gid] = state.chats[gid] || []).push({from, text, t:Date.now()}); }
+
+/* ---------- Bot do WhatsApp ---------- */
+function handleMessage(gid, text){
+  text = text.trim(); if(!text) return;
+  say(gid,'pai',text);
+  const g = G(gid);
+  if(g.unknown){
+    say(gid,'bot','Olá! 👋 Este número *não está cadastrado* como responsável na Escola Modelo.\n\nPor segurança, só liberamos alunos para números autorizados. Procure a secretaria para fazer o cadastro.');
+    return persist();
+  }
+  const t = norm(text);
+  if(state.pending[gid]){ resolveChoice(gid,t); return persist(); }
+  if(/caminho|chegando|saindo|\bindo\b/.test(t)) startIntent(gid,'caminho');
+  else if(/cheg|estou aqui|to aqui|portao|na porta|aqui fora/.test(t)) startIntent(gid,'cheguei');
+  else if(/status|cade|demora|onde/.test(t)) statusReply(gid);
+  else say(gid,'bot',`Olá, ${first(g.name)}! Sou o assistente de saída da Escola Modelo 🏫\n\nEnvie:\n• *a caminho*: avisamos a turma com antecedência\n• *cheguei*: chamamos seu(s) filho(s) para o portão\n• *status*: veja onde está seu filho`);
+  persist();
+}
+
+function startIntent(gid, intent){
+  const g = G(gid);
+  const cand = g.kids.filter(sid => {
+    if(delivered(sid)) return false;
+    const e = entryOf(sid);
+    return !e || (intent==='cheguei' && e.status==='caminho');
+  });
+  if(!cand.length){
+    if(g.kids.every(delivered)) say(gid,'bot','Todos os seus filhos já foram entregues hoje ✅');
+    else statusReply(gid);
+    return;
+  }
+  if(cand.length === 1) return apply(gid, intent, cand);
+  state.pending[gid] = {intent, options:cand};
+  let msg = `Olá, ${first(g.name)}! Quem você vai buscar?\n`;
+  cand.forEach((sid,i) => msg += `\n*${i+1}* – ${first(S(sid).name)} (${S(sid).turma})`);
+  msg += `\n*${cand.length+1}* – Todos`;
+  say(gid,'bot',msg);
+}
+
+function resolveChoice(gid, t){
+  const p = state.pending[gid]; let ids = [];
+  if(/todos|ambos|os dois|as duas/.test(t)) ids = p.options.slice();
+  else (t.match(/\d+/g) || []).forEach(n => {
+    n = +n;
+    if(n === p.options.length+1) ids = p.options.slice();
+    else if(p.options[n-1] && !ids.includes(p.options[n-1])) ids.push(p.options[n-1]);
+  });
+  if(!ids.length){ say(gid,'bot','Não entendi 🤔 Responda com o *número* da opção.'); return; }
+  delete state.pending[gid];
+  apply(gid, p.intent, ids);
+}
+
+function apply(gid, intent, ids){
+  const g = G(gid), now = Date.now(), names = joinNames(ids), pl = ids.length > 1;
+  if(intent === 'cheguei'){
+    const ex = active(gid).find(e => e.code);
+    const code = ex ? ex.code : String(1000 + Math.floor(Math.random()*9000));
+    ids.forEach(sid => {
+      const e = entryOf(sid);
+      if(e){ e.status='fila'; e.arrivedAt=now; e.code=code; }
+      else state.queue.push({id:state.seq++, guardianId:gid, studentId:sid, status:'fila', code, createdAt:now, arrivedAt:now});
+    });
+    say(gid,'bot',`Recebido, ${first(g.name)}! ✅\n${names} ${pl?'já foram chamados':'já foi chamado(a)'} na sala.\n\n🔐 Código de retirada: *${code}*\nMostre ao porteiro na saída.`);
+  } else {
+    const eta = Math.round(rand(3,8));
+    ids.forEach(sid => state.queue.push({id:state.seq++, guardianId:gid, studentId:sid, status:'caminho', createdAt:now, eta:now+eta*MIN}));
+    say(gid,'bot',`Certo, ${first(g.name)}! 🚗\nAvisamos a turma de ${names}.\nPrevisão de chegada: ~${eta} min.\n\nQuando estiver no portão, envie *cheguei*.`);
+  }
+}
+
+function statusReply(gid){
+  const a = active(gid), g = G(gid);
+  if(!a.length){
+    say(gid,'bot', g.kids.every(delivered) ? 'Todos os seus filhos já foram entregues hoje ✅' : 'Nenhuma saída em andamento. Envie *a caminho* ou *cheguei*.');
+    return;
+  }
+  const L = {caminho:'🚗 aguardando sua chegada', fila:'⏳ sendo chamado(a) na sala', chamado:'🚸 descendo para o portão'};
+  say(gid,'bot','Status agora:\n' + a.map(e => `\n• ${first(S(e.studentId).name)}: ${L[e.status]}`).join(''));
+}
+
+/* ---------- Ações da equipe ---------- */
+function encaminhar(id){
+  const e = state.queue.find(x => x.id === id);
+  if(!e || e.status !== 'fila') return;
+  e.status = 'chamado'; e.calledAt = Date.now();
+  say(e.guardianId,'bot',`🚸 ${first(S(e.studentId).name)} está descendo para o portão.`);
+  persist();
+}
+function entregar(gid, code){
+  const es = active(gid).filter(e => e.status === 'chamado');
+  if(!es.length) return 'none';
+  if(code !== es[0].code) return 'bad';
+  const now = Date.now(), g = G(gid);
+  es.forEach(e => { e.status='entregue'; e.deliveredAt=now; });
+  say(gid,'bot',`✅ ${joinNames(es.map(e=>e.studentId))} ${es.length>1?'foram entregues':'foi entregue'} às ${hhmm(now)} para ${g.name} (${g.rel}).\n\nAté amanhã! 👋`);
+  persist();
+  return 'ok';
+}
+
+/* ---------- Renderização ---------- */
+let sel = 'g1';
+const PILL = {caminho:'A caminho', fila:'Chamado na sala', chamado:'Descendo ao portão', entregue:'Entregue'};
+
+function renderPhone(){
+  const gs = document.getElementById('gSel');
+  if(!gs.options.length) gs.innerHTML = GUARDIANS.map(g => `<option value="${g.id}">${esc(g.name)}${g.rel?' ('+g.rel+')':''} · ${g.phone}</option>`).join('');
+  gs.value = sel;
+  const msgs = state.chats[sel] || [];
+  const chat = document.getElementById('chat');
+  chat.innerHTML = `<div class="sys">🔒 Conversa simulada · dados fictícios</div>` +
+    (msgs.length ? '' : `<div class="sys">Toque em “Cheguei” ou “Estou a caminho” para começar</div>`) +
+    msgs.map(m => `<div class="msg ${m.from}">${fmt(m.text)}<time>${hhmm(m.t)}</time></div>`).join('');
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function renderPortaria(){
+  const cam = state.queue.filter(e => e.status === 'caminho').sort((a,b) => a.eta-b.eta);
+  document.getElementById('caminho').innerHTML = cam.length
+    ? `<span class="muted" style="align-self:center">🚗 A caminho:</span>` + cam.map(e => `<span class="cchip"><b>${esc(first(S(e.studentId).name))}</b> · ${S(e.studentId).turma} · ${esc(first(G(e.guardianId).name))} <span data-eta="${e.eta}"></span></span>`).join('')
+    : '';
+  const byG = {};
+  state.queue.filter(e => e.status==='fila' || e.status==='chamado').forEach(e => (byG[e.guardianId] = byG[e.guardianId] || []).push(e));
+  const groups = Object.entries(byG).sort((a,b) => Math.min(...a[1].map(e=>e.arrivedAt)) - Math.min(...b[1].map(e=>e.arrivedAt)));
+  const el = document.getElementById('gcards');
+  if(!groups.length){ el.innerHTML = `<div class="empty">Nenhum responsável no portão agora.<br><small>Quando um pai enviar “cheguei” no WhatsApp, ele aparece aqui.</small></div>`; return; }
+  el.innerHTML = groups.map(([gid, es]) => {
+    const g = G(gid), arr = Math.min(...es.map(e => e.arrivedAt));
+    const waiting = es.some(e => e.status === 'fila');
+    const ready = es.some(e => e.status === 'chamado');
+    return `<div class="gcard" data-arrived="${arr}" data-waiting="${waiting?1:0}">
+      <div class="gtop">${avatar(g.name,true)}
+        <div><div class="gname">${esc(g.name)}</div><div class="muted">${g.rel} · ${g.phone}</div></div>
+        <div class="tw"><span class="late-badge">ATRASADO</span><div class="timer">0:00</div><div class="muted">no portão</div></div>
+      </div>
+      <div class="kids">${es.map(e => { const s = S(e.studentId); return `<div class="kid">${avatar(s.name)}<div>${esc(s.name)}<small>${s.turma}</small></div><span class="pill ${e.status}">${PILL[e.status]}</span></div>`; }).join('')}</div>
+      <div class="deliver">${ready
+        ? `<input data-code-for="${gid}" maxlength="4" inputmode="numeric" placeholder="Código"><button class="btn go" data-deliver="${gid}">Confirmar entrega</button><span class="err" data-err="${gid}"></span>`
+        : `<span class="muted">⏳ Aguardando o inspetor trazer o aluno…</span>`}</div>
+    </div>`;
+  }).join('');
+}
+
+function renderInspetor(){
+  const ts = document.getElementById('turmaSel');
+  if(ts.options.length === 1) TURMAS.forEach(t => ts.insertAdjacentHTML('beforeend', `<option>${t}</option>`));
+  const f = ts.value;
+  const order = {fila:0, caminho:1, chamado:2};
+  const list = state.queue.filter(e => e.status !== 'entregue' && (!f || S(e.studentId).turma === f))
+    .sort((a,b) => order[a.status]-order[b.status] || (a.arrivedAt||a.eta) - (b.arrivedAt||b.eta));
+  const el = document.getElementById('ilist');
+  if(!list.length){ el.innerHTML = `<div class="empty">Nenhum chamado${f?' para '+f:''}.</div>`; return; }
+  el.innerHTML = list.map(e => {
+    const s = S(e.studentId), g = G(e.guardianId);
+    let st, act;
+    if(e.status === 'fila'){ st = `⏳ responsável no portão há <span class="timer" style="font-size:12px">0:00</span>`; act = `<button class="btn go" data-call="${e.id}">Encaminhar</button>`; }
+    else if(e.status === 'caminho'){ st = `🚗 pai a caminho · <span data-eta="${e.eta}"></span> · deixe o aluno pronto`; act = ''; }
+    else { st = '🚸 encaminhado ao portão'; act = '<span class="muted">✓</span>'; }
+    return `<div class="icard ${e.status}" ${e.status==='fila'?`data-arrived="${e.arrivedAt}" data-waiting="1"`:''}>
+      ${avatar(s.name)}<div class="info"><b>${esc(s.name)}</b><small>${s.turma} · ${esc(g.name)} (${g.rel})</small><small>${st}</small></div>${act}</div>`;
+  }).join('');
+}
+
+function renderCadastro(){
+  document.getElementById('tbG').innerHTML = GUARDIANS.filter(g => !g.unknown).map(g =>
+    `<tr><td style="display:flex;gap:8px;align-items:center">${avatar(g.name)}<div>${esc(g.name)}<div class="muted">${g.rel}</div></div></td><td>${g.phone}</td><td>${g.kids.map(k => `${esc(S(k).name)} <span class="muted">(${S(k).turma})</span>`).join('<br>')}</td></tr>`).join('');
+  const h = state.queue.filter(e => e.status === 'entregue').sort((a,b) => b.deliveredAt-a.deliveredAt);
+  document.getElementById('tbH').innerHTML = h.length ? h.map(e => { const g = G(e.guardianId);
+    return `<tr><td>${esc(S(e.studentId).name)}</td><td>${esc(g.name)} <span class="muted">(${g.rel})</span></td><td>${hhmm(e.arrivedAt)}</td><td>${hhmm(e.deliveredAt)}</td><td>${fmtDur(e.deliveredAt-e.arrivedAt)}</td></tr>`; }).join('')
+    : `<tr><td colspan="5" class="muted">Nenhuma entrega ainda.</td></tr>`;
+}
+
+function renderStats(){
+  const q = state.queue;
+  document.getElementById('stCaminho').textContent = q.filter(e => e.status==='caminho').length;
+  document.getElementById('stFila').textContent = q.filter(e => e.status==='fila' || e.status==='chamado').length;
+  const d = q.filter(e => e.status==='entregue');
+  document.getElementById('stEntregues').textContent = d.length + '/' + STUDENTS.length;
+  document.getElementById('stMedia').textContent = d.length ? fmtDur(d.reduce((s,e) => s + e.deliveredAt - e.arrivedAt, 0) / d.length) : '–';
+}
+
+function render(){
+  // preserva códigos digitados e o foco
+  const drafts = {}; let focus = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.codeFor : null;
+  document.querySelectorAll('[data-code-for]').forEach(i => drafts[i.dataset.codeFor] = i.value);
+  renderPhone(); renderPortaria(); renderInspetor(); renderCadastro(); renderStats();
+  document.querySelectorAll('[data-code-for]').forEach(i => { if(drafts[i.dataset.codeFor]) i.value = drafts[i.dataset.codeFor]; if(i.dataset.codeFor === focus) i.focus(); });
+  tickDom();
+}
+
+function tickDom(){
+  const now = Date.now();
+  document.querySelectorAll('[data-arrived]').forEach(el => {
+    const ms = now - +el.dataset.arrived;
+    el.querySelectorAll('.timer').forEach(t => t.textContent = fmtDur(ms));
+    el.classList.toggle('late', el.dataset.waiting === '1' && ms > ALERT_MIN*MIN);
+  });
+  document.querySelectorAll('[data-eta]').forEach(el => { const ms = +el.dataset.eta - now; el.textContent = ms > 0 ? '~' + fmtDur(ms) : 'chegando'; });
+}
+
+/* ---------- Eventos ---------- */
+document.getElementById('gSel').addEventListener('change', e => { sel = e.target.value; renderPhone(); });
+document.getElementById('turmaSel').addEventListener('change', renderInspetor);
+document.getElementById('waForm').addEventListener('submit', e => { e.preventDefault(); const i = document.getElementById('waInput'); handleMessage(sel, i.value); i.value = ''; });
+document.querySelectorAll('.chips button').forEach(b => b.addEventListener('click', () => handleMessage(sel, b.dataset.q)));
+
+document.addEventListener('click', e => {
+  const c = e.target.closest('[data-call]');
+  if(c) return encaminhar(+c.dataset.call);
+  const d = e.target.closest('[data-deliver]');
+  if(d) tryDeliver(d.dataset.deliver);
+});
+document.addEventListener('keydown', e => { if(e.key === 'Enter' && e.target.dataset && e.target.dataset.codeFor) tryDeliver(e.target.dataset.codeFor); });
+function tryDeliver(gid){
+  const inp = document.querySelector(`[data-code-for="${gid}"]`);
+  const r = entregar(gid, (inp ? inp.value : '').trim());
+  if(r === 'bad'){
+    inp.classList.remove('shake'); void inp.offsetWidth; inp.classList.add('shake');
+    document.querySelector(`[data-err="${gid}"]`).textContent = 'Código incorreto';
+  } else if(r === 'ok') toast('Entrega registrada ✅');
+}
+
+function setView(){
+  const v = (location.hash.slice(1) || 'tudo');
+  document.body.dataset.view = ['tudo','pai','portaria','inspetor','cadastro'].includes(v) ? v : 'tudo';
+  document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#'+document.body.dataset.view));
+}
+window.addEventListener('hashchange', setView);
+
+document.getElementById('resetBtn').addEventListener('click', () => { stopSim(); state = fresh(); persist(); toast('Demo reiniciada'); });
+
+/* ---------- Equipe automática e simulação ---------- */
+let autoTeam = false, simOn = false, nextSim = 0;
+const deadlines = {};
+document.getElementById('autoTeam').addEventListener('change', e => autoTeam = e.target.checked);
+const simBtn = document.getElementById('simBtn');
+simBtn.addEventListener('click', () => simOn ? stopSim() : startSim());
+function startSim(){ simOn = true; nextSim = 0; simBtn.textContent = '⏸ Pausar simulação';
+  if(!autoTeam){ autoTeam = true; document.getElementById('autoTeam').checked = true; } }
+function stopSim(){ simOn = false; simBtn.textContent = '▶ Simular horário de saída'; }
+
+const PHRASES_C = ['Cheguei','cheguei!','Tô no portão','Estou aqui fora','cheguei 🙋'];
+const PHRASES_W = ['Estou a caminho','a caminho 🚗','Saindo do trabalho, a caminho','Chegando em 5 min'];
+const pick = a => a[Math.floor(Math.random()*a.length)];
+
+function simSend(gid, text){
+  sel = gid;
+  handleMessage(gid, text);
+  if(state.pending[gid]) setTimeout(() => { if(state.pending[gid]) handleMessage(gid, Math.random() < .6 ? 'todos' : '1'); }, 1500);
+}
+
+function simStep(){
+  const now = Date.now();
+  // quem estava a caminho e já "chegou"
+  const arrived = GUARDIANS.find(g => !state.pending[g.id] && active(g.id).some(e => e.status==='caminho' && e.eta <= now));
+  if(arrived) return simSend(arrived.id, pick(PHRASES_C));
+  const free = GUARDIANS.filter(g => !g.unknown && !state.pending[g.id] && !active(g.id).length && g.kids.some(k => !delivered(k)));
+  if(!free.length){
+    if(!state.queue.some(e => e.status !== 'entregue')){ stopSim(); toast('Simulação concluída: todos os alunos foram entregues 🎉'); }
+    return;
+  }
+  if(Math.random() < .12 && !(state.chats.gx||[]).length) return simSend('gx', 'cheguei');
+  const g = pick(free);
+  simSend(g.id, Math.random() < .5 ? pick(PHRASES_W) : pick(PHRASES_C));
+}
+
+function teamStep(){
+  const now = Date.now();
+  state.queue.filter(e => e.status === 'fila').forEach(e => {
+    const k = 'c'+e.id; deadlines[k] = deadlines[k] || now + rand(3000, 9000);
+    if(now > deadlines[k]) encaminhar(e.id);
+  });
+  GUARDIANS.forEach(g => {
+    const a = active(g.id);
+    if(!a.length || a.some(e => e.status !== 'chamado')) return;
+    const k = 'd'+g.id+a[0].code; deadlines[k] = deadlines[k] || now + rand(3000, 7000);
+    if(now > deadlines[k]){ entregar(g.id, a[0].code); }
+  });
+}
+
+setInterval(() => {
+  if(autoTeam) teamStep();
+  if(simOn && Date.now() > nextSim){ nextSim = Date.now() + rand(3500, 6500); simStep(); }
+  tickDom();
+}, 1000);
+
+setView();
+render();
+</script>
+</body>
+</html>
